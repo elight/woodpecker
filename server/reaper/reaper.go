@@ -46,6 +46,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"strconv"
 	"time"
 
@@ -85,9 +86,9 @@ const (
 type Config struct {
 	// Interval between sweeps.
 	Interval time.Duration
-	// AgentDeadAfter is how long an agent may miss its heartbeat. Clamped to
+	// DeadAfter is how long an agent may miss its heartbeat. Clamped to
 	// a 30 s floor.
-	AgentDeadAfter time.Duration
+	DeadAfter time.Duration
 	// Grace is the minimum age (since started) of a candidate workflow.
 	Grace time.Duration
 	// Disable is a kill switch: Run returns immediately and SweepOnce is a
@@ -95,17 +96,38 @@ type Config struct {
 	Disable bool
 }
 
-// DefaultConfig returns the shipped defaults: sweep every 60 s, treat an agent
-// as dead after 60 s without a heartbeat, only consider workflows older than
-// two queue leases (120 s).
+// DefaultConfig returns the shipped defaults (sweep every 60 s, treat an
+// agent as dead after 60 s without a heartbeat, only consider workflows older
+// than two queue leases) with WOODPECKER_REAPER_INTERVAL,
+// WOODPECKER_AGENT_DEAD_AFTER (clamped to the 30 s floor) and
+// WOODPECKER_REAPER_DISABLE applied when set.
 func DefaultConfig() Config {
-	return Config{
-		Interval:       defaultInterval,
-		AgentDeadAfter: defaultAgentDeadAfter,
+	cfg := Config{
+		Interval:  defaultInterval,
+		DeadAfter: defaultAgentDeadAfter,
 		// Two full queue leases: a workflow younger than this could still be
 		// racing a mid-flight Init on a booting server.
 		Grace: 2 * constant.TaskTimeout,
 	}
+	if v := os.Getenv("WOODPECKER_REAPER_INTERVAL"); v != "" {
+		if d, err := time.ParseDuration(v); err == nil && d > 0 {
+			cfg.Interval = d
+		}
+	}
+	if v := os.Getenv("WOODPECKER_AGENT_DEAD_AFTER"); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			if d < minAgentDeadAfter {
+				d = minAgentDeadAfter
+			}
+			cfg.DeadAfter = d
+		}
+	}
+	if v := os.Getenv("WOODPECKER_REAPER_DISABLE"); v != "" {
+		if b, err := strconv.ParseBool(v); err == nil {
+			cfg.Disable = b
+		}
+	}
+	return cfg
 }
 
 // Reaper sweeps running workflows with dead owners and finalizes them.
@@ -117,18 +139,18 @@ type Reaper struct {
 	now func() time.Time
 }
 
-// New wires a Reaper. Values <= 0 (or below the dead-after floor) fall back to
-// DefaultConfig values.
-func New(cfg Config, _store store.Store, _scheduler scheduler.Scheduler) *Reaper {
+// New wires a Reaper. Values <= 0 fall back to DefaultConfig values;
+// DeadAfter is floored at 30 s.
+func New(_store store.Store, _scheduler scheduler.Scheduler, cfg Config) *Reaper {
 	def := DefaultConfig()
 	if cfg.Interval <= 0 {
 		cfg.Interval = def.Interval
 	}
-	if cfg.AgentDeadAfter < minAgentDeadAfter {
-		cfg.AgentDeadAfter = def.AgentDeadAfter
-		if cfg.AgentDeadAfter < minAgentDeadAfter {
-			cfg.AgentDeadAfter = minAgentDeadAfter
-		}
+	if cfg.DeadAfter <= 0 {
+		cfg.DeadAfter = def.DeadAfter
+	}
+	if cfg.DeadAfter < minAgentDeadAfter {
+		cfg.DeadAfter = minAgentDeadAfter
 	}
 	if cfg.Grace <= 0 {
 		cfg.Grace = def.Grace
@@ -141,6 +163,12 @@ func New(cfg Config, _store store.Store, _scheduler scheduler.Scheduler) *Reaper
 	}
 }
 
+// Run sweeps on the DefaultConfig() schedule until ctx is canceled. This is
+// the service entry point used by cmd/server.
+func Run(ctx context.Context, _store store.Store, _scheduler scheduler.Scheduler) error {
+	return New(_store, _scheduler, DefaultConfig()).Run(ctx)
+}
+
 // Run sweeps once per configured interval until ctx is canceled.
 func (r *Reaper) Run(ctx context.Context) error {
 	if r.cfg.Disable {
@@ -150,7 +178,7 @@ func (r *Reaper) Run(ctx context.Context) error {
 
 	log.Info().
 		Dur("interval", r.cfg.Interval).
-		Dur("agent-dead-after", r.cfg.AgentDeadAfter).
+		Dur("agent-dead-after", r.cfg.DeadAfter).
 		Dur("grace", r.cfg.Grace).
 		Msg("reaper: starting dead-agent workflow sweep")
 
@@ -181,7 +209,7 @@ func (r *Reaper) SweepOnce(ctx context.Context) (int, error) {
 
 	now := r.now()
 
-	candidates, err := r.store.WorkflowListByStates(model.StatusRunning)
+	candidates, err := r.store.WorkflowListByStates([]model.StatusValue{model.StatusRunning})
 	if err != nil {
 		return 0, fmt.Errorf("reaper: list running workflows: %w", err)
 	}
@@ -300,7 +328,7 @@ func (r *Reaper) agentDeadSince(agentID int64, now time.Time) (reason string, de
 	}
 
 	lastContact := time.Unix(agent.LastContact, 0)
-	if now.Sub(lastContact) > r.cfg.AgentDeadAfter {
+	if now.Sub(lastContact) > r.cfg.DeadAfter {
 		return ReasonHeartbeatStale,
 			fmt.Sprintf("agent id %d, last contact %s", agentID, lastContact.UTC().Format(time.RFC3339)),
 			true, nil

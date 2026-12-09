@@ -138,7 +138,7 @@ func (s storage) WorkflowByStep(step *model.Step) (*model.Workflow, error) {
 }
 
 // WorkflowListByStates lists all workflows that are in one of the given states.
-func (s storage) WorkflowListByStates(states ...model.StatusValue) ([]*model.Workflow, error) {
+func (s storage) WorkflowListByStates(states []model.StatusValue) ([]*model.Workflow, error) {
 	wfList := make([]*model.Workflow, 0)
 	if len(states) == 0 {
 		return wfList, nil

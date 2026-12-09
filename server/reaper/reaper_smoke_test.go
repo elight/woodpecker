@@ -63,7 +63,7 @@ func TestSweepOnceReapsDeadAgentGhostOnly(t *testing.T) {
 		Return(queue.InfoT{Running: []*model.Task{{ID: "300"}}}).Once()
 	_scheduler.On("Info", mock.Anything).Return(queue.InfoT{}).Once()
 
-	r := New(DefaultConfig(), _store, _scheduler)
+	r := New(_store, _scheduler, DefaultConfig())
 	r.now = func() time.Time { return now }
 
 	reaped, err := r.SweepOnce(context.Background())
@@ -90,7 +90,7 @@ func TestSweepOnceWriteTimeGateBlocksLateArrival(t *testing.T) {
 	_scheduler.On("Info", mock.Anything).
 		Return(queue.InfoT{Running: []*model.Task{{ID: "101"}}}).Once()
 
-	r := New(DefaultConfig(), _store, _scheduler)
+	r := New(_store, _scheduler, DefaultConfig())
 	r.now = func() time.Time { return now }
 
 	reaped, err := r.SweepOnce(context.Background())
@@ -118,7 +118,7 @@ func TestSweepOnceIdempotentAfterGuardMiss(t *testing.T) {
 		Return(false, nil).Once()
 	_scheduler.On("Info", mock.Anything).Return(queue.InfoT{})
 
-	r := New(DefaultConfig(), _store, _scheduler)
+	r := New(_store, _scheduler, DefaultConfig())
 	r.now = func() time.Time { return now }
 
 	reaped, err := r.SweepOnce(context.Background())

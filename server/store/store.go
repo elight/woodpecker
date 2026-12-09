@@ -192,7 +192,7 @@ type Store interface {
 	WorkflowByStep(*model.Step) (*model.Workflow, error)
 	WorkflowUpdate(*model.Workflow) error
 	// WorkflowListByStates lists all workflows that are in one of the given states.
-	WorkflowListByStates(states ...model.StatusValue) ([]*model.Workflow, error)
+	WorkflowListByStates(states []model.StatusValue) ([]*model.Workflow, error)
 	// ReaperFinalizeWorkflow atomically finalizes the chain (workflow, steps,
 	// pipeline) of a workflow whose owning agent is dead, each UPDATE guarded
 	// by the state it expects. It returns true when this call committed the

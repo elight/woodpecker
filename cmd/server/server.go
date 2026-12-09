@@ -146,11 +146,11 @@ func run(ctx context.Context, c *cli.Command) error {
 		// finalize workflows whose owning agent died, so their slots and rows
 		// free up without a server restart. It needs the scheduler set up by
 		// setupEvilGlobals above.
-		if err := reaper.New(reaper.Config{
-			Disable:        server.Config.Reaper.Disable,
-			Interval:       server.Config.Reaper.Interval,
-			AgentDeadAfter: server.Config.Reaper.AgentDeadAfter,
-		}, _store, server.Config.Services.Scheduler).Run(ctx); err != nil {
+		if err := reaper.New(_store, server.Config.Services.Scheduler, reaper.Config{
+			Disable:   server.Config.Reaper.Disable,
+			Interval:  server.Config.Reaper.Interval,
+			DeadAfter: server.Config.Reaper.AgentDeadAfter,
+		}).Run(ctx); err != nil {
 			go stopServerFunc(err)
 			return err
 		}

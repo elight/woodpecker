@@ -6582,14 +6582,8 @@ func (_c *MockStore_WorkflowGetTree_Call) RunAndReturn(run func(pipeline *model.
 }
 
 // WorkflowListByStates provides a mock function for the type MockStore
-func (_mock *MockStore) WorkflowListByStates(states ...model.StatusValue) ([]*model.Workflow, error) {
-	var tmpRet mock.Arguments
-	if len(states) > 0 {
-		tmpRet = _mock.Called(states)
-	} else {
-		tmpRet = _mock.Called()
-	}
-	ret := tmpRet
+func (_mock *MockStore) WorkflowListByStates(states []model.StatusValue) ([]*model.Workflow, error) {
+	ret := _mock.Called(states)
 
 	if len(ret) == 0 {
 		panic("no return value specified for WorkflowListByStates")
@@ -6597,18 +6591,18 @@ func (_mock *MockStore) WorkflowListByStates(states ...model.StatusValue) ([]*mo
 
 	var r0 []*model.Workflow
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(...model.StatusValue) ([]*model.Workflow, error)); ok {
-		return returnFunc(states...)
+	if returnFunc, ok := ret.Get(0).(func([]model.StatusValue) ([]*model.Workflow, error)); ok {
+		return returnFunc(states)
 	}
-	if returnFunc, ok := ret.Get(0).(func(...model.StatusValue) []*model.Workflow); ok {
-		r0 = returnFunc(states...)
+	if returnFunc, ok := ret.Get(0).(func([]model.StatusValue) []*model.Workflow); ok {
+		r0 = returnFunc(states)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]*model.Workflow)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(...model.StatusValue) error); ok {
-		r1 = returnFunc(states...)
+	if returnFunc, ok := ret.Get(1).(func([]model.StatusValue) error); ok {
+		r1 = returnFunc(states)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -6621,22 +6615,19 @@ type MockStore_WorkflowListByStates_Call struct {
 }
 
 // WorkflowListByStates is a helper method to define mock.On call
-//   - states ...model.StatusValue
-func (_e *MockStore_Expecter) WorkflowListByStates(states ...any) *MockStore_WorkflowListByStates_Call {
-	return &MockStore_WorkflowListByStates_Call{Call: _e.mock.On("WorkflowListByStates",
-		append([]any{}, states...)...)}
+//   - states []model.StatusValue
+func (_e *MockStore_Expecter) WorkflowListByStates(states any) *MockStore_WorkflowListByStates_Call {
+	return &MockStore_WorkflowListByStates_Call{Call: _e.mock.On("WorkflowListByStates", states)}
 }
 
-func (_c *MockStore_WorkflowListByStates_Call) Run(run func(states ...model.StatusValue)) *MockStore_WorkflowListByStates_Call {
+func (_c *MockStore_WorkflowListByStates_Call) Run(run func(states []model.StatusValue)) *MockStore_WorkflowListByStates_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 []model.StatusValue
-		var variadicArgs []model.StatusValue
-		if len(args) > 0 {
-			variadicArgs = args[0].([]model.StatusValue)
+		if args[0] != nil {
+			arg0 = args[0].([]model.StatusValue)
 		}
-		arg0 = variadicArgs
 		run(
-			arg0...,
+			arg0,
 		)
 	})
 	return _c
@@ -6647,7 +6638,7 @@ func (_c *MockStore_WorkflowListByStates_Call) Return(workflows []*model.Workflo
 	return _c
 }
 
-func (_c *MockStore_WorkflowListByStates_Call) RunAndReturn(run func(states ...model.StatusValue) ([]*model.Workflow, error)) *MockStore_WorkflowListByStates_Call {
+func (_c *MockStore_WorkflowListByStates_Call) RunAndReturn(run func(states []model.StatusValue) ([]*model.Workflow, error)) *MockStore_WorkflowListByStates_Call {
 	_c.Call.Return(run)
 	return _c
 }
