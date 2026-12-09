@@ -240,8 +240,11 @@ func (r *Reaper) SweepOnce(ctx context.Context) (int, error) {
 			continue
 		}
 
-		// C2: grace period on started, so booting never races a mid-flight Init.
-		if wf.Started == 0 || now.Unix()-wf.Started <= int64(r.cfg.Grace.Seconds()) {
+		// C2: grace period on started, so booting never races a mid-flight
+		// Init. started==0 means the workflow never recorded a start time:
+		// that reads as the epoch, i.e. ancient, so it is reapable once the
+		// remaining conditions hold.
+		if now.Unix()-wf.Started <= int64(r.cfg.Grace.Seconds()) {
 			continue
 		}
 

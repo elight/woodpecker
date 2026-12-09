@@ -125,3 +125,33 @@ func TestSweepOnceIdempotentAfterGuardMiss(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 0, reaped)
 }
+
+// TestSweepOnceReapsStartedZeroGhost pins the C2 decision from review
+// t_c33beeec: C2 is purely "now - started > grace", so a workflow that never
+// recorded a start time (started==0) reads as the epoch, clears any grace,
+// and is reapable once C3-C6 hold.
+func TestSweepOnceReapsStartedZeroGhost(t *testing.T) {
+	_store := mocksstore.NewMockStore(t)
+	_scheduler := mocksched.NewMockScheduler(t)
+	now := time.Unix(100000, 0)
+
+	epochGhost := &model.Workflow{ID: 103, PipelineID: 13, State: model.StatusRunning, Started: 0, AgentID: 70}
+
+	_store.On("WorkflowListByStates", []model.StatusValue{model.StatusRunning}).
+		Return([]*model.Workflow{epochGhost}, nil).Once()
+	_store.On("TaskList").Return([]*model.Task{}, nil).Once()
+	_store.On("AgentFind", int64(70)).Return(nil, types.ErrRecordNotExist)
+	_store.On("ReaperFinalizeWorkflow", int64(103),
+		"reaper: agent lost (agent id 70, agent row gone)", now.Unix(), "system:reaper").
+		Return(true, nil).Once()
+	_store.On("GetPipeline", int64(13)).Return(&model.Pipeline{ID: 13, RepoID: 3, Number: 43}, nil).Once()
+
+	_scheduler.On("Info", mock.Anything).Return(queue.InfoT{})
+
+	r := New(_store, _scheduler, DefaultConfig())
+	r.now = func() time.Time { return now }
+
+	reaped, err := r.SweepOnce(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, 1, reaped)
+}
