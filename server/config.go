@@ -57,6 +57,16 @@ var Config = struct {
 	Agent struct {
 		DisableUserRegisteredAgentRegistration bool
 	}
+	Reaper struct {
+		// Disable turns off the periodic sweep that finalizes workflows whose
+		// owning agent died.
+		Disable bool
+		// Interval between sweeps over running workflows looking for dead owners.
+		Interval time.Duration
+		// AgentDeadAfter is how long an agent may miss its ReportHealth
+		// heartbeat before the reaper treats it as dead.
+		AgentDeadAfter time.Duration
+	}
 	WebUI struct {
 		EnableSwagger           bool
 		SkipVersionCheck        bool

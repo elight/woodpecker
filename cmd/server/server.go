@@ -40,6 +40,7 @@ import (
 	"go.woodpecker-ci.org/woodpecker/v3/server"
 	cron_scheduler "go.woodpecker-ci.org/woodpecker/v3/server/cron"
 	"go.woodpecker-ci.org/woodpecker/v3/server/metric"
+	"go.woodpecker-ci.org/woodpecker/v3/server/reaper"
 	"go.woodpecker-ci.org/woodpecker/v3/server/router"
 	"go.woodpecker-ci.org/woodpecker/v3/server/router/middleware"
 	"go.woodpecker-ci.org/woodpecker/v3/server/store"
@@ -136,6 +137,24 @@ func run(ctx context.Context, c *cli.Command) error {
 			return err
 		}
 		log.Info().Msg("cron service stopped")
+		return nil
+	})
+
+	serviceWaitingGroup.Go(func() error {
+		log.Info().Msg("starting reaper service ...")
+		// The reaper consumes the in-memory queue and the agent heartbeats to
+		// finalize workflows whose owning agent died, so their slots and rows
+		// free up without a server restart. It needs the scheduler set up by
+		// setupEvilGlobals above.
+		if err := reaper.New(reaper.Config{
+			Disable:        server.Config.Reaper.Disable,
+			Interval:       server.Config.Reaper.Interval,
+			AgentDeadAfter: server.Config.Reaper.AgentDeadAfter,
+		}, _store, server.Config.Services.Scheduler).Run(ctx); err != nil {
+			go stopServerFunc(err)
+			return err
+		}
+		log.Info().Msg("reaper service stopped")
 		return nil
 	})
 

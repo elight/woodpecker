@@ -191,6 +191,15 @@ type Store interface {
 	WorkflowLoad(int64) (*model.Workflow, error)
 	WorkflowByStep(*model.Step) (*model.Workflow, error)
 	WorkflowUpdate(*model.Workflow) error
+	// WorkflowListByStates lists all workflows that are in one of the given states.
+	WorkflowListByStates(states ...model.StatusValue) ([]*model.Workflow, error)
+	// ReaperFinalizeWorkflow atomically finalizes the chain (workflow, steps,
+	// pipeline) of a workflow whose owning agent is dead, each UPDATE guarded
+	// by the state it expects. It returns true when this call committed the
+	// finalization and false when nothing was reapable (workflow gone, no
+	// longer running, or finalized concurrently); in the false case nothing
+	// was written. See server/reaper and server/store/datastore/reaper.go.
+	ReaperFinalizeWorkflow(workflowID int64, errorMessage string, now int64, canceledBy string) (bool, error)
 
 	// Org
 	OrgCreate(*model.Org) error
