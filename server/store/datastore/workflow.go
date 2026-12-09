@@ -137,6 +137,15 @@ func (s storage) WorkflowByStep(step *model.Step) (*model.Workflow, error) {
 		Get(workflow))
 }
 
+// WorkflowListByStates lists all workflows that are in one of the given states.
+func (s storage) WorkflowListByStates(states []model.StatusValue) ([]*model.Workflow, error) {
+	wfList := make([]*model.Workflow, 0)
+	if len(states) == 0 {
+		return wfList, nil
+	}
+	return wfList, s.engine.In("state", states).OrderBy("id").Find(&wfList)
+}
+
 func (s storage) WorkflowUpdate(workflow *model.Workflow) error {
 	return retryWrite(func() error {
 		return wrapUpdate(s.engine.ID(workflow.ID).AllCols().Update(workflow))

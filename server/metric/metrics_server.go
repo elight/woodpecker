@@ -36,6 +36,9 @@ const (
 var (
 	FailurePipelineStepInfoCount *prometheus.CounterVec   = nil
 	StepDurationRecord           *prometheus.HistogramVec = nil
+	// ReaperReapCount counts workflows finalized by the dead-agent workflow
+	// reaper, labeled by why the owner was considered dead.
+	ReaperReapCount *prometheus.CounterVec = nil
 )
 
 func StartMetricsCollector(ctx context.Context, c *cli.Command, _store store.Store) {
@@ -96,6 +99,15 @@ func StartMetricsCollector(ctx context.Context, c *cli.Command, _store store.Sto
 			[]string{"workflow", "repo", "step", "type"},
 		)
 	}
+	ReaperReapCount = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Namespace: "woodpecker",
+			Name:      "reaper_reaps_total",
+			Help:      "Total number of workflows finalized by the dead-agent workflow reaper, labeled by why the owning agent was considered dead.",
+		},
+		[]string{"reason"},
+	)
+
 	go func() {
 		log.Info().Msg("queue metric collector started")
 

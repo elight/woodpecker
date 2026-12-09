@@ -181,6 +181,11 @@ func setupEvilGlobals(ctx context.Context, c *cli.Command, s store.Store) (err e
 	// agents
 	server.Config.Agent.DisableUserRegisteredAgentRegistration = c.Bool("disable-user-agent-registration")
 
+	// reaper
+	server.Config.Reaper.Disable = c.Bool("reaper-disable")
+	server.Config.Reaper.Interval = c.Duration("reaper-interval")
+	server.Config.Reaper.AgentDeadAfter = c.Duration("reaper-agent-dead-after")
+
 	// authentication
 	server.Config.Pipeline.AuthenticatePublicRepos = c.Bool("authenticate-public-repos")
 	server.Config.Server.AsyncRepositoryUpdate = c.Bool("async-repository-update")

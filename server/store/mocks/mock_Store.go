@@ -4567,6 +4567,84 @@ func (_c *MockStore_PipelineConfigCreate_Call) RunAndReturn(run func(pipelineCon
 	return _c
 }
 
+// ReaperFinalizeWorkflow provides a mock function for the type MockStore
+func (_mock *MockStore) ReaperFinalizeWorkflow(workflowID int64, errorMessage string, now int64, canceledBy string) (bool, error) {
+	ret := _mock.Called(workflowID, errorMessage, now, canceledBy)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ReaperFinalizeWorkflow")
+	}
+
+	var r0 bool
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(int64, string, int64, string) (bool, error)); ok {
+		return returnFunc(workflowID, errorMessage, now, canceledBy)
+	}
+	if returnFunc, ok := ret.Get(0).(func(int64, string, int64, string) bool); ok {
+		r0 = returnFunc(workflowID, errorMessage, now, canceledBy)
+	} else {
+		r0 = ret.Get(0).(bool)
+	}
+	if returnFunc, ok := ret.Get(1).(func(int64, string, int64, string) error); ok {
+		r1 = returnFunc(workflowID, errorMessage, now, canceledBy)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStore_ReaperFinalizeWorkflow_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ReaperFinalizeWorkflow'
+type MockStore_ReaperFinalizeWorkflow_Call struct {
+	*mock.Call
+}
+
+// ReaperFinalizeWorkflow is a helper method to define mock.On call
+//   - workflowID int64
+//   - errorMessage string
+//   - now int64
+//   - canceledBy string
+func (_e *MockStore_Expecter) ReaperFinalizeWorkflow(workflowID any, errorMessage any, now any, canceledBy any) *MockStore_ReaperFinalizeWorkflow_Call {
+	return &MockStore_ReaperFinalizeWorkflow_Call{Call: _e.mock.On("ReaperFinalizeWorkflow", workflowID, errorMessage, now, canceledBy)}
+}
+
+func (_c *MockStore_ReaperFinalizeWorkflow_Call) Run(run func(workflowID int64, errorMessage string, now int64, canceledBy string)) *MockStore_ReaperFinalizeWorkflow_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int64
+		if args[0] != nil {
+			arg0 = args[0].(int64)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 int64
+		if args[2] != nil {
+			arg2 = args[2].(int64)
+		}
+		var arg3 string
+		if args[3] != nil {
+			arg3 = args[3].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_ReaperFinalizeWorkflow_Call) Return(b bool, err error) *MockStore_ReaperFinalizeWorkflow_Call {
+	_c.Call.Return(b, err)
+	return _c
+}
+
+func (_c *MockStore_ReaperFinalizeWorkflow_Call) RunAndReturn(run func(workflowID int64, errorMessage string, now int64, canceledBy string) (bool, error)) *MockStore_ReaperFinalizeWorkflow_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // RegistryCreate provides a mock function for the type MockStore
 func (_mock *MockStore) RegistryCreate(registry *model.Registry) error {
 	ret := _mock.Called(registry)
@@ -6499,6 +6577,68 @@ func (_c *MockStore_WorkflowGetTree_Call) Return(workflows []*model.Workflow, er
 }
 
 func (_c *MockStore_WorkflowGetTree_Call) RunAndReturn(run func(pipeline *model.Pipeline) ([]*model.Workflow, error)) *MockStore_WorkflowGetTree_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// WorkflowListByStates provides a mock function for the type MockStore
+func (_mock *MockStore) WorkflowListByStates(states []model.StatusValue) ([]*model.Workflow, error) {
+	ret := _mock.Called(states)
+
+	if len(ret) == 0 {
+		panic("no return value specified for WorkflowListByStates")
+	}
+
+	var r0 []*model.Workflow
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func([]model.StatusValue) ([]*model.Workflow, error)); ok {
+		return returnFunc(states)
+	}
+	if returnFunc, ok := ret.Get(0).(func([]model.StatusValue) []*model.Workflow); ok {
+		r0 = returnFunc(states)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]*model.Workflow)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func([]model.StatusValue) error); ok {
+		r1 = returnFunc(states)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStore_WorkflowListByStates_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WorkflowListByStates'
+type MockStore_WorkflowListByStates_Call struct {
+	*mock.Call
+}
+
+// WorkflowListByStates is a helper method to define mock.On call
+//   - states []model.StatusValue
+func (_e *MockStore_Expecter) WorkflowListByStates(states any) *MockStore_WorkflowListByStates_Call {
+	return &MockStore_WorkflowListByStates_Call{Call: _e.mock.On("WorkflowListByStates", states)}
+}
+
+func (_c *MockStore_WorkflowListByStates_Call) Run(run func(states []model.StatusValue)) *MockStore_WorkflowListByStates_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 []model.StatusValue
+		if args[0] != nil {
+			arg0 = args[0].([]model.StatusValue)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStore_WorkflowListByStates_Call) Return(workflows []*model.Workflow, err error) *MockStore_WorkflowListByStates_Call {
+	_c.Call.Return(workflows, err)
+	return _c
+}
+
+func (_c *MockStore_WorkflowListByStates_Call) RunAndReturn(run func(states []model.StatusValue) ([]*model.Workflow, error)) *MockStore_WorkflowListByStates_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -1286,6 +1286,33 @@ We encourage you to disable this option and update your pipeline configuration.
 
 ---
 
+### REAPER_INTERVAL
+
+- Name: `WOODPECKER_REAPER_INTERVAL`
+- Default: `1m`
+
+Interval between dead-agent workflow sweeps. Each sweep looks at workflows still marked `running`, and finalizes those whose owning agent is gone (its row was deleted, its heartbeat stopped, or it was never assigned) and whose task is absent from the queue: the workflow and its steps go to `error`, an open pipeline goes to `killed` with `system:reaper` as canceller, and the slot frees without a server restart. Live builds are never touched: a running agent renews both heartbeats the sweep reads, and the queue is re-checked at write time. Requires a single server per database: the queue state it consults is per-process memory.
+
+---
+
+### REAPER_AGENT_DEAD_AFTER
+
+- Name: `WOODPECKER_AGENT_DEAD_AFTER`
+- Default: `1m`
+
+How long an agent may miss its 10-second `ReportHealth` heartbeat before the reaper counts it as dead (default: 6 missed beats). Floored at `30s`. Raise it if agents run on hosts with severe pause/GC stalls.
+
+---
+
+### REAPER_DISABLE
+
+- Name: `WOODPECKER_REAPER_DISABLE`
+- Default: `false`
+
+Disable the dead-agent workflow reaper entirely. Only sensible when an external tool performs the same cleanup under the same live-build safeguards.
+
+---
+
 ### GITHUB\_\*
 
 See [GitHub configuration](./12-forges/20-github.md#configuration)

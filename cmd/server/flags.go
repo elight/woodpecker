@@ -116,6 +116,23 @@ var flags = append([]cli.Flag{
 		Usage:   "max time to wait for pipeline creation triggered by an incoming webhook before responding 202 Accepted and finishing it in the background; 0 disables the fallback and always responds synchronously",
 		Value:   5 * time.Second,
 	},
+	&cli.DurationFlag{
+		Sources: cli.EnvVars("WOODPECKER_REAPER_INTERVAL"),
+		Name:    "reaper-interval",
+		Usage:   "interval between dead-agent workflow sweeps: workflows still running for agents that stopped reporting are finalized to error",
+		Value:   time.Minute,
+	},
+	&cli.DurationFlag{
+		Sources: cli.EnvVars("WOODPECKER_AGENT_DEAD_AFTER"),
+		Name:    "reaper-agent-dead-after",
+		Usage:   "how long an agent may miss its heartbeat before the reaper counts it as dead (floored at 30s)",
+		Value:   time.Minute,
+	},
+	&cli.BoolFlag{
+		Sources: cli.EnvVars("WOODPECKER_REAPER_DISABLE"),
+		Name:    "reaper-disable",
+		Usage:   "disable the dead-agent workflow reaper entirely (single-server setups with external cleanup only)",
+	},
 	&cli.StringFlag{
 		Sources: cli.EnvVars("WOODPECKER_GRPC_ADDR"),
 		Name:    "grpc-addr",
